@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fee Ledger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Nastaliq Urdu', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #c1c5cc);
+            color: #1f2937;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1), 0 8px 16px -6px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.2), 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            white-space: nowrap;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 1.25rem;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        thead th {
+            background-color: #f9fafb;
+            font-weight: 700;
+            color: #374151;
+            text-transform: uppercase;
+        }
+        tbody tr:hover {
+            background-color: #f3f4f6;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 9999px; /* Fully rounded */
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transform: translateZ(0); /* For 3D effect */
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.2), 0 3px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, #0d3d68, #1a5c9a);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #1a5c9a, #0d3d68);
+        }
+        .btn-success {
+            background: linear-gradient(145deg, #10B981, #0c8c62);
+            color: white;
+        }
+        .btn-success:hover {
+            background: linear-gradient(145deg, #0c8c62, #10B981);
+        }
+        .btn-danger {
+            background: linear-gradient(145deg, #EF4444, #c93b3b);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(145deg, #c93b3b, #EF4444);
+        }
+        .btn-warning {
+            background: linear-gradient(145deg, #F59E0B, #d1820a);
+            color: white;
+        }
+        .btn-warning:hover {
+            background: linear-gradient(145deg, #d1820a, #F59E0B);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 2.5rem;
+            border-radius: 2rem;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease-out;
+        }
+        .bg-yellow-100 { background-color: #fefcbf; }
+        .text-yellow-800 { color: #92400e; }
+        .bg-green-100 { background-color: #d1fae5; }
+        .text-green-800 { color: #065f46; }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            text-align: right;
+            color: #374151;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+        .hidden { display: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo-text {
+            color: #0d3d68;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .glow-icon {
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container">
+        <!-- Main Application will be rendered here -->
+    </div>
+
+    <!-- Hidden Invoice Template for PDF generation -->
+    <div id="invoice-template" class="p-8 bg-white border border-gray-300 shadow-lg" style="width: 210mm; min-height: 297mm; position: absolute; left: -9999px; top: 0px; direction: rtl; font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;">
+        <style>
+            .invoice-header {
+                background-color: #0D3D68;
+                color: white;
+                padding: 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-radius: 1rem 1rem 0 0;
+            }
+            .invoice-header h1 {
+                font-size: 2rem;
+                font-weight: bold;
+            }
+            .invoice-body {
+                padding: 2rem;
+            }
+            .invoice-section-title {
+                background-color: #F5812D;
+                color: white;
+                padding: 0.5rem 1rem;
+                font-weight: bold;
+                margin-bottom: 1rem;
+                text-align: right;
+            }
+            .invoice-details {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+                margin-bottom: 2rem;
+            }
+            .invoice-details p {
+                text-align: right;
+            }
+            .invoice-footer {
+                margin-top: 4rem;
+                text-align: center;
+                color: #6b7280;
+            }
+            .logo-container {
+                text-align: left;
+            }
+        </style>
+        <div class="invoice-header">
+            <div>
+                <h1 class="text-white" id="invoice-institute-name"></h1>
+                <p id="invoice-institute-address"></p>
+                <p id="invoice-institute-phone"></p>
+            </div>
+            <div class="logo-container">
+                <img id="invoice-institute-logo" alt="Institute Logo" style="width: 100px;">
+            </div>
+        </div>
+        <div class="invoice-body">
+            <div class="invoice-section-title">طالب علم کی تفصیلات</div>
+            <div id="student-info" class="invoice-details text-right"></div>
+            <div class="invoice-section-title">انوائس کی تفصیلات</div>
+            <div id="invoice-info" class="invoice-details text-right"></div>
+            <div class="flex justify-between items-end mt-8">
+                <div id="qr-code"></div>
+                <div>
+                    <p class="font-bold text-lg text-right">پرنسپل کے دستخط</p>
+                    <img src="https://placehold.co/150x50/F5812D/0D3D68?text=Principal+Sign" alt="Principal Signature" style="width: 150px;">
+                </div>
+            </div>
+        </div>
+        <div class="invoice-footer">
+            <p>This is a system-generated invoice from Smart Fee Ledger.</p>
+        </div>
+    </div>
+    
+    <!-- میسج جنریشن موڈل -->
+    <div id="generateMessageModal" class="modal">
+        <div class="modal-content text-right">
+            <h3 class="text-2xl font-bold text-[#0D3D68] mb-4">✨ دوستانہ یاد دہانی کا پیغام</h3>
+            <p id="message-modal-info" class="text-gray-600 mb-4"></p>
+            <div class="form-group mb-4">
+                <label for="generatedMessage">تیار کردہ پیغام</label>
+                <textarea id="generatedMessage" class="w-full h-40 p-2 border rounded-md" readonly></textarea>
+            </div>
+            <div class="flex flex-wrap justify-end gap-3 mt-4">
+                <button id="generateMessageBtn" class="btn btn-primary text-sm">
+                    <i class="fas fa-magic ml-2"></i> جنریٹ کریں
+                </button>
+                <a id="sendOnWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success text-sm flex items-center hidden">
+                    <i class="fab fa-whatsapp ml-2"></i> واٹس ایپ پر بھیجیں
+                </a>
+                <button id="closeGenerateMessageModalBtn" class="btn bg-gray-200 text-gray-800 text-sm">بند کریں</button>
+            </div>
+            <div id="message-loader" class="text-center text-gray-500 mt-4 hidden">
+                 <i class="fas fa-spinner fa-spin ml-2"></i> پیغام تیار کیا جا رہا ہے...
+            </div>
+        </div>
+    </div>
+    
+    <!-- ضروری لائبریریوں کے لیے CDN -->
+    <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        // گلوبل اسٹیٹ جو ایپلیکیشن کا ویو (view) سنبھالتی ہے
+        let currentView = 'login'; // 'login', 'admin', 'student'
+        let currentUser = null; 
+        let instituteSettings = {
+            name: "Smart Education Institute",
+            address: "123 Main Street, Cityville, Pakistan",
+            phone: "+92 300 1234567",
+            logoUrl: "https://placehold.co/100x100/0D3D68/F5812D?text=Logo",
+        };
+
+        const MOCK_USERS = [
+            // Admin Credentials as per user request
+            { id: 'admin-001', email: 'ulabideen104@gmail.com', password: 'ulabideen104@gmail.com', role: 'admin' },
+            // Student Mock Data
+            { id: 'student-001', email: 'ayesha@student.com', password: 'ayesha', role: 'student', name: 'عائشہ خان', fatherName: 'محمد علی', address: 'نواب شاہ، سندھ', fatherOccupation: 'استاد', cnic: '42301-1234567-1', contactNumber: '923001234567', course: 'Web Designing', admissionDate: '2023-01-10'},
+            { id: 'student-002', email: 'ali@student.com', password: 'ali', role: 'student', name: 'علی رضا', fatherName: 'حسن رضا', address: 'لاہور، پنجاب', fatherOccupation: 'ڈاکٹر', cnic: '35202-9876543-2', contactNumber: '923007654321', course: 'Professional Computer', admissionDate: '2023-02-15'},
+            { id: 'student-003', email: 'zainab@student.com', password: 'zainab', role: 'student', name: 'زینب فاطمہ', fatherName: 'زاہد حسین', address: 'پشاور، خیبر پختونخواہ', fatherOccupation: 'انجینئر', cnic: '17301-5432109-8', contactNumber: '923009876543', course: 'Basic Computer', admissionDate: '2023-03-20'}
+        ];
+
+        let MOCK_FEE_ENTRIES = [
+            { id: 'fee-001', studentId: 'student-001', studentName: 'عائشہ خان', fatherName: 'محمد علی', course: 'Web Designing', feeMonth: '2024-05', amount: 5000, datePaid: '2024-05-15', paymentMethod: 'online', screenshotUrl: 'https://placehold.co/600x400/0D3D68/F5812D?text=Ayesha+Khan+Screenshot', status: 'pending', contactNumber: '923001234567', admissionDate: '2023-01-10', invoiceId: 'SFL-202405-001' },
+            { id: 'fee-002', studentId: 'student-002', studentName: 'علی رضا', fatherName: 'حسن رضا', course: 'Professional Computer', feeMonth: '2024-05', amount: 6500, datePaid: '2024-05-18', paymentMethod: 'cash', screenshotUrl: null, status: 'approved', contactNumber: '923007654321', admissionDate: '2023-02-15', invoiceId: 'SFL-202405-002' },
+            { id: 'fee-003', studentId: 'student-003', studentName: 'زینب فاطمہ', fatherName: 'زاہد حسین', course: 'Basic Computer', feeMonth: '2024-05', amount: 4500, datePaid: '2024-05-20', paymentMethod: 'cash', screenshotUrl: null, status: 'pending', contactNumber: '923009876543', admissionDate: '2023-03-20', invoiceId: 'SFL-202405-003' },
+            { id: 'fee-004', studentId: 'student-002', studentName: 'علی رضا', fatherName: 'حسن رضا', course: 'Professional Computer', feeMonth: '2024-04', amount: 6500, datePaid: '2024-04-25', paymentMethod: 'online', screenshotUrl: 'https://placehold.co/600x400/0D3D68/F5812D?text=Ali+Raza+April+Screenshot', status: 'approved', contactNumber: '923007654321', admissionDate: '2023-02-15', invoiceId: 'SFL-202404-004' }
+        ];
+
+        // --- View رینڈرنگ فنکشنز ---
+        const appContainer = document.getElementById('app');
+
+        function renderLoginView() {
+            appContainer.innerHTML = `
+                <div class="flex items-center justify-center min-h-screen">
+                    <div class="card w-full max-w-sm text-center">
+                        <img src="${instituteSettings.logoUrl}" alt="Institute Logo" class="mx-auto w-24 h-24 rounded-full mb-4 shadow-lg glow-icon">
+                        <h2 class="text-3xl font-extrabold logo-text mb-2">لاگ ان</h2>
+                        <p class="text-gray-600 mb-6">اپنے اکاؤنٹ میں داخل ہوں</p>
+                        <form id="login-form">
+                            <div class="form-group text-right">
+                                <label for="email">ای میل</label>
+                                <input type="email" id="email" placeholder="ای میل" class="w-full p-3 border rounded-xl text-left" required>
+                            </div>
+                            <div class="form-group text-right">
+                                <label for="password">پاس ورڈ</label>
+                                <input type="password" id="password" placeholder="پاس ورڈ" class="w-full p-3 border rounded-xl text-left" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-full mt-4">لاگ ان</button>
+                            <p id="login-error" class="text-red-500 mt-2 text-sm hidden">ای میل یا پاس ورڈ غلط ہے۔</p>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+        }
+
+        function renderAdminDashboard() {
+            appContainer.innerHTML = `
+                <nav class="flex justify-between items-center mb-8 bg-white/50 rounded-full px-6 py-4 shadow-md backdrop-blur-md">
+                    <div class="flex items-center gap-4">
+                         <img src="${instituteSettings.logoUrl}" alt="Institute Logo" class="w-12 h-12 rounded-full shadow-md glow-icon">
+                         <span class="text-xl font-bold logo-text">ایڈمن ڈیش بورڈ</span>
+                    </div>
+                    <button id="logout-btn" class="btn btn-danger text-sm">لاگ آؤٹ</button>
+                </nav>
+
+                <header class="mb-8 text-right">
+                    <h1 class="text-4xl font-extrabold logo-text mb-2">ایڈمن ڈیش بورڈ</h1>
+                    <p class="text-lg text-gray-600">سمارٹ فیس لیجر کا انتظام</p>
+                </header>
+                
+                <!-- اوپر کے کارڈز -->
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card border-t-4 border-yellow-500">
+                        <h3 class="text-xl font-semibold text-gray-500">زیر التواء فیس</h3>
+                        <p id="pending-fees-count" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                    <div class="card border-t-4 border-green-500">
+                        <h3 class="text-xl font-semibold text-gray-500">ادائیگی کر چکے طلباء</h3>
+                        <p id="paid-students-count" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                    <div class="card border-t-4 border-blue-500">
+                        <h3 class="text-xl font-semibold text-gray-500">کل آمدنی (منظور شدہ)</h3>
+                        <p id="total-revenue" class="text-3xl font-bold text-gray-900 mt-1">Rs 0</p>
+                    </div>
+                    <div class="card border-t-4 border-orange-500">
+                        <h3 class="text-xl font-semibold text-gray-500">فعال طلباء</h3>
+                        <p id="active-students-count" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                </section>
+
+                <!-- ادارے کی ترتیبات -->
+                <section class="card mb-8">
+                    <h2 class="text-2xl font-semibold logo-text mb-4 text-right">ادارے کی ترتیبات</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label for="institute-name">ادارے کا نام</label>
+                            <input type="text" id="institute-name" value="${instituteSettings.name}">
+                        </div>
+                        <div class="form-group">
+                            <label for="institute-address">پتہ</label>
+                            <input type="text" id="institute-address" value="${instituteSettings.address}">
+                        </div>
+                        <div class="form-group">
+                            <label for="institute-phone">فون نمبر</label>
+                            <input type="text" id="institute-phone" value="${instituteSettings.phone}">
+                        </div>
+                        <div class="form-group">
+                            <label for="institute-logo-file">لوگو (تصویر اپ لوڈ کریں)</label>
+                            <input type="file" id="institute-logo-file" accept="image/*" class="w-full p-2 border rounded-md">
+                        </div>
+                    </div>
+                    <button id="save-settings-btn" class="btn btn-primary mt-4">ترتیبات محفوظ کریں</button>
+                </section>
+                
+                <!-- طالب علم کا انتظام سیکشن -->
+                <section class="card mb-8">
+                    <h2 class="text-2xl font-semibold logo-text mb-4 text-right">طالب علم کا انتظام</h2>
+                    <form id="add-student-form" class="mb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="form-group">
+                                <label for="student-name">نام</label>
+                                <input type="text" id="student-name" placeholder="طالب علم کا نام" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="father-name">والد کا نام</label>
+                                <input type="text" id="father-name" placeholder="والد کا نام" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="father-occupation">والد کا پیشہ</label>
+                                <input type="text" id="father-occupation" placeholder="والد کا پیشہ" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="student-email">ای میل (لاگ ان کے لیے)</label>
+                                <input type="email" id="student-email" placeholder="ای میل" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="student-password">پاس ورڈ (لاگ ان کے لیے)</label>
+                                <input type="text" id="student-password" placeholder="پاس ورڈ" required>
+                            </div>
+                             <div class="form-group">
+                                <label for="student-cnic">قومی شناختی کارڈ نمبر</label>
+                                <input type="text" id="student-cnic" placeholder="مثال: 42301-1234567-1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="student-course">کورس</label>
+                                <input type="text" id="student-course" placeholder="کورس" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="admission-date">داخلہ کی تاریخ</label>
+                                <input type="date" id="admission-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="student-address">پتہ</label>
+                                <input type="text" id="student-address" placeholder="طالب علم کا پتہ" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-number">رابطہ نمبر</label>
+                                <input type="tel" id="contact-number" placeholder="مثال: 923001234567" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-4"><i class="fas fa-plus ml-2"></i> طالب علم شامل کریں</button>
+                    </form>
+
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 text-right">فعال طلباء کی فہرست</h3>
+                    <div class="table-container">
+                        <table id="studentTable">
+                            <thead>
+                                <tr>
+                                    <th>نام</th>
+                                    <th>والد کا نام</th>
+                                    <th>ای میل</th>
+                                    <th>کورس</th>
+                                    <th>پتہ</th>
+                                    <th>عملی اقدامات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+                                <!-- Data will be inserted here by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- فیس اندراجات کی ٹیبل -->
+                <section class="card table-container">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold logo-text">فیس اندراجات</h2>
+                        <button id="downloadExcelBtn" class="btn btn-success">
+                            <i class="fas fa-file-excel ml-2"></i> ایکسل رپورٹ ڈاؤن لوڈ کریں
+                        </button>
+                    </div>
+                    <table id="feeTable">
+                        <thead>
+                            <tr>
+                                <th class="cursor-pointer" data-sort-key="studentName">طالب علم کا نام</th>
+                                <th data-sort-key="course">کورس</th>
+                                <th class="cursor-pointer" data-sort-key="feeMonth">فیس کا مہینہ</th>
+                                <th class="cursor-pointer" data-sort-key="amount">رقم</th>
+                                <th data-sort-key="status">اسٹیٹس</th>
+                                <th>عملی اقدامات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feeTableBody">
+                            <!-- Data will be inserted here by JavaScript -->
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- تفصیلات کا موڈل -->
+                <div id="detailsModal" class="modal">
+                    <div class="modal-content text-right">
+                        <h3 class="text-2xl font-bold logo-text mb-4">فیس اندراج کی تفصیلات</h3>
+                        <div id="modal-content-data"></div>
+                        <div class="flex justify-end gap-3 mt-4">
+                            <button id="approveBtn" class="btn btn-success hidden">منظور کریں</button>
+                            <button id="rejectBtn" class="btn btn-danger hidden">مسترد کریں</button>
+                            <button id="closeModalBtn" class="btn bg-gray-200 text-gray-800">بند کریں</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // ایونٹ لسنرز منسلک کریں اور ڈیٹا رینڈر کریں
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('save-settings-btn').addEventListener('click', saveInstituteSettings);
+            document.getElementById('downloadExcelBtn').addEventListener('click', exportToExcel);
+            document.getElementById('closeModalBtn').addEventListener('click', () => { detailsModal.style.display = 'none'; });
+            document.getElementById('approveBtn').addEventListener('click', handleApproval);
+            document.getElementById('rejectBtn').addEventListener('click', handleRejection);
+            document.getElementById('add-student-form').addEventListener('submit', handleAddStudent);
+            
+            updateAdminDashboardStats();
+            renderAdminTable();
+            renderStudentTable();
+        }
+
+        // طالب علم کا ڈیش بورڈ رینڈر کریں
+        function renderStudentDashboard() {
+            const student = currentUser;
+            const studentEntries = MOCK_FEE_ENTRIES.filter(e => e.studentId === student.id);
+            appContainer.innerHTML = `
+                <nav class="flex justify-between items-center mb-8 bg-white/50 rounded-full px-6 py-4 shadow-md backdrop-blur-md">
+                    <div class="flex items-center gap-4">
+                        <img src="${instituteSettings.logoUrl}" alt="Institute Logo" class="w-12 h-12 rounded-full shadow-md glow-icon">
+                        <span class="text-xl font-bold logo-text">طالب علم ڈیش بورڈ</span>
+                    </div>
+                    <button id="logout-btn" class="btn btn-danger text-sm">لاگ آؤٹ</button>
+                </nav>
+
+                <header class="mb-8 text-right">
+                    <h1 class="text-4xl font-extrabold logo-text mb-2">طالب علم ڈیش بورڈ</h1>
+                    <p class="text-lg text-gray-600">آپ کی فیس کی تفصیلات اور تاریخ</p>
+                </header>
+
+                <!-- طالب علم کی معلومات کا کارڈ -->
+                <section class="card mb-8">
+                    <h2 class="text-2xl font-semibold logo-text mb-4 text-right">میری تفصیلات</h2>
+                    <div id="student-info" class="text-right grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-lg"><strong>نام:</strong> ${student.name}</p>
+                            <p class="text-lg"><strong>والد کا نام:</strong> ${student.fatherName}</p>
+                            <p class="text-lg"><strong>والد کا پیشہ:</strong> ${student.fatherOccupation}</p>
+                            <p class="text-lg"><strong>پتہ:</strong> ${student.address}</p>
+                        </div>
+                        <div>
+                            <p class="text-lg"><strong>کورس:</strong> ${student.course}</p>
+                            <p class="text-lg"><strong>داخلہ کی تاریخ:</strong> ${student.admissionDate}</p>
+                            <p class="text-lg"><strong>شناختی کارڈ نمبر:</strong> ${student.cnic}</p>
+                            <p class="text-lg"><strong>رابطہ نمبر:</strong> ${student.contactNumber}</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- فیس ہسٹری ٹیبل -->
+                <section class="card mb-8">
+                    <h2 class="text-2xl font-semibold logo-text mb-4 text-right">فیس کی تاریخ</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="p-4 font-semibold text-gray-600">فیس کا مہینہ</th>
+                                    <th class="p-4 font-semibold text-gray-600">رقم</th>
+                                    <th class="p-4 font-semibold text-gray-600">اسٹیٹس</th>
+                                    <th class="p-4 font-semibold text-gray-600">انوائس</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentFeeTableBody">
+                                <!-- ڈیٹا یہاں JavaScript سے داخل کیا جائے گا -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- فیس جمع کروائیں سیکشن -->
+                <section class="card">
+                    <h2 class="text-2xl font-semibold logo-text mb-4 text-right">فیس جمع کروائیں</h2>
+                    <form id="fee-submission-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label for="fee-month">فیس کا مہینہ</label>
+                                <input type="month" id="fee-month" class="w-full p-2 border rounded-xl" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fee-amount">رقم</label>
+                                <input type="number" id="fee-amount" class="w-full p-2 border rounded-xl" placeholder="مثال: 5000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="payment-method">ادائیگی کا طریقہ</label>
+                                <select id="payment-method" class="w-full p-2 border rounded-xl">
+                                    <option value="cash">بذریعہ ہاتھ</option>
+                                    <option value="online">آن لائن</option>
+                                </select>
+                            </div>
+                            <div id="screenshot-upload-field" class="form-group hidden">
+                                <label for="screenshot">ادائیگی کا اسکرین شاٹ</label>
+                                <input type="file" id="screenshot" accept="image/*" class="w-full p-2 border rounded-xl">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-full mt-4">فیس جمع کروائیں</button>
+                        <p id="submission-message" class="mt-4 text-center hidden"></p>
+                    </form>
+                </section>
+            `;
+            // ایونٹ لسنرز منسلک کریں اور ڈیٹا رینڈر کریں
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('fee-submission-form').addEventListener('submit', handleFeeSubmission);
+            document.getElementById('payment-method').addEventListener('change', (e) => {
+                const screenshotField = document.getElementById('screenshot-upload-field');
+                if (e.target.value === 'online') {
+                    screenshotField.classList.remove('hidden');
+                } else {
+                    screenshotField.classList.add('hidden');
+                }
+            });
+            renderStudentFeeHistory(studentEntries);
+        }
+
+        // --- Core ایپلیکیشن لاجک فنکشنز ---
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('login-error');
+            
+            const user = MOCK_USERS.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                if (currentUser.role === 'admin') {
+                    renderAdminDashboard();
+                } else {
+                    renderStudentDashboard();
+                }
+            } else {
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            renderLoginView();
+        }
+
+        // --- ایڈمن ڈیش بورڈ کے فنکشنز ---
+        
+        function updateAdminDashboardStats() {
+            const totalPending = MOCK_FEE_ENTRIES.filter(e => e.status === 'pending').length;
+            const totalPaid = MOCK_FEE_ENTRIES.filter(e => e.status === 'approved').length;
+            const totalRevenue = MOCK_FEE_ENTRIES.filter(e => e.status === 'approved').reduce((acc, curr) => acc + curr.amount, 0);
+            const totalStudents = MOCK_USERS.filter(u => u.role === 'student').length;
+
+            document.getElementById('pending-fees-count').textContent = totalPending;
+            document.getElementById('paid-students-count').textContent = totalPaid;
+            document.getElementById('total-revenue').textContent = `Rs ${totalRevenue.toLocaleString()}`;
+            document.getElementById('active-students-count').textContent = totalStudents;
+        }
+
+        function renderAdminTable() {
+            const feeTableBody = document.getElementById('feeTableBody');
+            feeTableBody.innerHTML = '';
+            
+            const sortedData = [...MOCK_FEE_ENTRIES].sort((a, b) => {
+                if (a.status === 'pending' && b.status !== 'pending') return -1;
+                if (a.status !== 'pending' && b.status === 'pending') return 1;
+                return 0;
+            });
+            
+            sortedData.forEach(entry => {
+                const row = document.createElement('tr');
+                const statusClass = entry.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800';
+                
+                const student = MOCK_USERS.find(u => u.id === entry.studentId);
+                const whatsappTemplate = `السلام علیکم ${entry.studentName}، آپ کی فیس ${entry.feeMonth} کے لیے ابھی تک موصول نہیں ہوئی۔ رقم: Rs ${entry.amount}۔ مہربانی کر کے جلد از جلد ادا کریں۔ شکریہ - ${instituteSettings.name}`;
+                const whatsappLink = `https://wa.me/${student.contactNumber}?text=${encodeURIComponent(whatsappTemplate)}`;
+
+                row.innerHTML = `
+                    <td class="px-6 py-4">${entry.studentName}</td>
+                    <td class="px-6 py-4">${entry.course}</td>
+                    <td class="px-6 py-4">${entry.feeMonth}</td>
+                    <td class="px-6 py-4">Rs ${entry.amount.toLocaleString()}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">
+                            ${entry.status === 'pending' ? 'زیر التواء' : 'منظور شدہ'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col md:flex-row gap-2">
+                            <button class="btn btn-primary text-sm view-btn" data-id="${entry.id}">دیکھیں</button>
+                            ${entry.status === 'pending' ? `
+                                <button class="btn btn-success text-sm approve-btn" data-id="${entry.id}">منظور کریں</button>
+                                <button class="btn btn-warning text-sm generate-message-btn" data-id="${entry.id}">✨ میسج بنائیں</button>
+                            ` : ''}
+                            ${entry.status === 'approved' ? `
+                                <button class="btn btn-primary text-sm download-invoice-btn" data-id="${entry.id}">انوائس ڈاؤن لوڈ کریں</button>
+                            ` : ''}
+                        </div>
+                    </td>
+                `;
+                feeTableBody.appendChild(row);
+            });
+
+            document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', showFeeDetailsModal));
+            document.querySelectorAll('.approve-btn').forEach(btn => btn.addEventListener('click', handleApproval));
+            document.querySelectorAll('.download-invoice-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                const entryId = e.target.dataset.id;
+                const entry = MOCK_FEE_ENTRIES.find(e => e.id === entryId);
+                if (entry) generatePDF(entry);
+            }));
+             document.querySelectorAll('.generate-message-btn').forEach(btn => btn.addEventListener('click', showGenerateMessageModal));
+        }
+        
+        // نیا فنکشن: طلباء کی ٹیبل دکھانا
+        function renderStudentTable() {
+            const studentTableBody = document.getElementById('studentTableBody');
+            studentTableBody.innerHTML = '';
+            const students = MOCK_USERS.filter(u => u.role === 'student');
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4">${student.name}</td>
+                    <td class="px-6 py-4">${student.fatherName}</td>
+                    <td class="px-6 py-4">${student.email}</td>
+                    <td class="px-6 py-4">${student.course}</td>
+                    <td class="px-6 py-4">${student.address}</td>
+                    <td class="px-6 py-4">
+                        <button class="btn btn-danger text-sm delete-student-btn" data-id="${student.id}">حذف کریں</button>
+                    </td>
+                `;
+                studentTableBody.appendChild(row);
+            });
+            document.querySelectorAll('.delete-student-btn').forEach(btn => btn.addEventListener('click', handleDeleteStudent));
+        }
+
+        // نیا فنکشن: نیا طالب علم شامل کرنا
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const form = e.target;
+            const studentName = form['student-name'].value;
+            const fatherName = form['father-name'].value;
+            const fatherOccupation = form['father-occupation'].value;
+            const studentEmail = form['student-email'].value;
+            const studentPassword = form['student-password'].value;
+            const studentCnic = form['student-cnic'].value;
+            const studentCourse = form['student-course'].value;
+            const admissionDate = form['admission-date'].value;
+            const studentAddress = form['student-address'].value;
+            const contactNumber = form['contact-number'].value;
+
+            // Simple ID generation
+            const newStudentId = `student-${Date.now()}`;
+            
+            // Create new student object
+            const newStudent = {
+                id: newStudentId,
+                email: studentEmail,
+                password: studentPassword,
+                role: 'student',
+                name: studentName,
+                fatherName: fatherName,
+                fatherOccupation: fatherOccupation,
+                cnic: studentCnic,
+                course: studentCourse,
+                admissionDate: admissionDate,
+                address: studentAddress,
+                contactNumber: contactNumber
+            };
+
+            // Add new student to mock data
+            MOCK_USERS.push(newStudent);
+            alert(`طالب علم ${studentName} کو کامیابی سے شامل کر لیا گیا ہے۔`);
+            
+            // Re-render the student table and update stats
+            renderStudentTable();
+            updateAdminDashboardStats();
+            form.reset();
+        }
+
+        // نیا فنکشن: طالب علم کو حذف کرنا
+        function handleDeleteStudent(e) {
+            const studentId = e.target.dataset.id;
+            if (confirm('کیا آپ واقعی اس طالب علم کو حذف کرنا چاہتے ہیں؟ اس سے متعلقہ تمام فیس اندراجات بھی حذف ہو جائیں گے۔')) {
+                // Remove student from MOCK_USERS
+                const initialUsersCount = MOCK_USERS.length;
+                MOCK_USERS = MOCK_USERS.filter(u => u.id !== studentId);
+                const usersDeleted = initialUsersCount - MOCK_USERS.length;
+
+                // Remove their fee entries
+                const initialFeesCount = MOCK_FEE_ENTRIES.length;
+                MOCK_FEE_ENTRIES = MOCK_FEE_ENTRIES.filter(e => e.studentId !== studentId);
+                const feesDeleted = initialFeesCount - MOCK_FEE_ENTRIES.length;
+
+                if (usersDeleted > 0) {
+                    alert('طالب علم کامیابی سے حذف ہو گیا ہے۔');
+                    renderStudentTable();
+                    renderAdminTable();
+                    updateAdminDashboardStats();
+                } else {
+                    alert('طالب علم نہیں ملا۔');
+                }
+            }
+        }
+
+        function showFeeDetailsModal(e) {
+            const entryId = e.target.dataset.id;
+            const entry = MOCK_FEE_ENTRIES.find(e => e.id === entryId);
+            if (!entry) return;
+            const student = MOCK_USERS.find(s => s.id === entry.studentId);
+            if (!student) return;
+
+            const modal = document.getElementById('detailsModal');
+            const modalContent = document.getElementById('modal-content-data');
+            const approveBtn = document.getElementById('approveBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700 mb-6">
+                    <div>
+                        <p><strong>طالب علم:</strong> ${entry.studentName}</p>
+                        <p><strong>والد کا نام:</strong> ${entry.fatherName}</p>
+                        <p><strong>کورس:</strong> ${entry.course}</p>
+                        <p><strong>فیس کا مہینہ:</strong> ${entry.feeMonth}</p>
+                        <p><strong>والد کا پیشہ:</strong> ${student.fatherOccupation}</p>
+                    </div>
+                    <div>
+                        <p><strong>رقم:</strong> Rs ${entry.amount.toLocaleString()}</p>
+                        <p><strong>ادائیگی کی تاریخ:</strong> ${entry.datePaid}</p>
+                        <p><strong>طریقہ کار:</strong> ${entry.paymentMethod === 'online' ? 'آن لائن' : 'کیش'}</p>
+                        <p><strong>اسٹیٹس:</strong> ${entry.status === 'pending' ? 'زیر التواء' : 'منظور شدہ'}</p>
+                        <p><strong>پتہ:</strong> ${student.address}</p>
+                        <p><strong>شناختی کارڈ نمبر:</strong> ${student.cnic}</p>
+                    </div>
+                </div>
+                ${entry.screenshotUrl ? `
+                <div class="mb-6">
+                    <h4 class="font-semibold text-gray-600 mb-2">ادائیگی کا اسکرین شاٹ</h4>
+                    <img src="${entry.screenshotUrl}" alt="Payment Proof" class="w-full h-auto max-h-80 object-contain rounded-lg shadow-inner border border-gray-200" />
+                </div>
+                ` : '<p class="text-center text-gray-500">کوئی اسکرین شاٹ دستیاب نہیں ہے۔ (کیش ادائیگی)</p>'}
+            `;
+            
+            if (entry.status === 'pending') {
+                approveBtn.classList.remove('hidden');
+                rejectBtn.classList.remove('hidden');
+            } else {
+                approveBtn.classList.add('hidden');
+                rejectBtn.classList.add('hidden');
+            }
+
+            approveBtn.dataset.id = entryId;
+            rejectBtn.dataset.id = entryId;
+
+            modal.style.display = 'flex';
+        }
+
+        function handleApproval(e) {
+            const entryId = e.target.dataset.id;
+            MOCK_FEE_ENTRIES = MOCK_FEE_ENTRIES.map(entry =>
+                entry.id === entryId ? { ...entry, status: 'approved' } : entry
+            );
+            document.getElementById('detailsModal').style.display = 'none';
+            updateAdminDashboardStats();
+            renderAdminTable();
+        }
+
+        function handleRejection(e) {
+            const entryId = e.target.dataset.id;
+            MOCK_FEE_ENTRIES = MOCK_FEE_ENTRIES.filter(entry => entry.id !== entryId);
+            document.getElementById('detailsModal').style.display = 'none';
+            updateAdminDashboardStats();
+            renderAdminTable();
+        }
+        
+        async function saveInstituteSettings() {
+            const name = document.getElementById('institute-name').value;
+            const address = document.getElementById('institute-address').value;
+            const phone = document.getElementById('institute-phone').value;
+            const logoFile = document.getElementById('institute-logo-file').files[0];
+            
+            instituteSettings.name = name;
+            instituteSettings.address = address;
+            instituteSettings.phone = phone;
+
+            if (logoFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    instituteSettings.logoUrl = e.target.result;
+                    alert("ترتیبات اور لوگو کامیابی سے محفوظ ہو گئے ہیں۔");
+                    renderAdminDashboard();
+                };
+                reader.readAsDataURL(logoFile);
+            } else {
+                alert("ترتیبات کامیابی سے محفوظ ہو گئی ہیں۔");
+            }
+        }
+
+        function exportToExcel() {
+            const approvedEntries = MOCK_FEE_ENTRIES.filter(e => e.status === 'approved').map(entry => {
+                const student = MOCK_USERS.find(s => s.id === entry.studentId);
+                return {
+                    'طالب علم کا نام': entry.studentName,
+                    'والد کا نام': entry.fatherName,
+                    'پتہ': student ? student.address : 'N/A',
+                    'کورس': entry.course,
+                    'فیس کا مہینہ': entry.feeMonth,
+                    'رقم (Rs)': entry.amount,
+                    'ادائیگی کا طریقہ': entry.paymentMethod,
+                    'ادائیگی کی تاریخ': entry.datePaid,
+                    'انوائس ID': entry.invoiceId
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(approvedEntries);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "منظور شدہ فیس رپورٹ");
+            XLSX.writeFile(wb, "SmartFeeLedger_Approved_Report.xlsx");
+        }
+        
+        // --- طالب علم ڈیش بورڈ کے فنکشنز ---
+
+        function renderStudentFeeHistory(entries) {
+            const studentFeeTableBody = document.getElementById('studentFeeTableBody');
+            studentFeeTableBody.innerHTML = '';
+            
+            const sortedData = [...entries].sort((a, b) => b.feeMonth.localeCompare(a.feeMonth));
+            
+            sortedData.forEach(entry => {
+                const row = document.createElement('tr');
+                const statusClass = entry.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800';
+                
+                row.innerHTML = `
+                    <td class="p-4">${entry.feeMonth}</td>
+                    <td class="p-4">Rs ${entry.amount.toLocaleString()}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">
+                            ${entry.status === 'pending' ? 'زیر التواء' : 'منظور شدہ'}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        ${entry.status === 'approved' ? `
+                            <button class="btn btn-primary text-sm download-invoice-btn" data-id="${entry.id}">انوائس ڈاؤن لوڈ کریں</button>
+                        ` : `
+                            <span class="text-gray-500 text-sm">منظوری کا انتظار ہے</span>
+                        `}
+                    </td>
+                `;
+                studentFeeTableBody.appendChild(row);
+            });
+            
+            document.querySelectorAll('.download-invoice-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                const entryId = e.target.dataset.id;
+                const entry = MOCK_FEE_ENTRIES.find(e => e.id === entryId);
+                if (entry) generatePDF(entry);
+            }));
+        }
+        
+        function handleFeeSubmission(e) {
+            e.preventDefault();
+            const form = e.target;
+            const feeMonth = form['fee-month'].value;
+            const feeAmount = form['fee-amount'].value;
+            const paymentMethod = form['payment-method'].value;
+            const screenshotFile = form['screenshot'].files[0];
+            const submissionMessageEl = document.getElementById('submission-message');
+            
+            const existingEntry = MOCK_FEE_ENTRIES.find(entry => entry.studentId === currentUser.id && entry.feeMonth === feeMonth);
+            if (existingEntry) {
+                 submissionMessageEl.textContent = `آپ کی فیس ${feeMonth} کے لیے پہلے ہی جمع کروائی جا چکی ہے اور اس کا اسٹیٹس ${existingEntry.status === 'pending' ? 'زیر التواء' : 'منظور شدہ'} ہے۔`;
+                 submissionMessageEl.classList.remove('hidden');
+                 submissionMessageEl.style.color = 'orange';
+                 return;
+            }
+
+            let screenshotBase64 = null;
+            if (paymentMethod === 'online' && screenshotFile) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    screenshotBase64 = event.target.result;
+                    createNewFeeEntry(feeMonth, feeAmount, paymentMethod, screenshotBase64);
+                };
+                reader.readAsDataURL(screenshotFile);
+            } else {
+                createNewFeeEntry(feeMonth, feeAmount, paymentMethod, null);
+            }
+        }
+        
+        function createNewFeeEntry(feeMonth, feeAmount, paymentMethod, screenshotBase64) {
+            const newEntry = {
+                id: `fee-${Date.now()}`,
+                studentId: currentUser.id,
+                studentName: currentUser.name,
+                fatherName: currentUser.fatherName,
+                course: currentUser.course,
+                feeMonth: feeMonth,
+                amount: parseInt(feeAmount, 10),
+                datePaid: new Date().toISOString().slice(0, 10),
+                paymentMethod: paymentMethod,
+                screenshotUrl: screenshotBase64,
+                status: 'pending',
+                contactNumber: currentUser.contactNumber,
+                admissionDate: currentUser.admissionDate,
+                invoiceId: `SFL-${Date.now()}`
+            };
+            
+            MOCK_FEE_ENTRIES.push(newEntry);
+            
+            const submissionMessageEl = document.getElementById('submission-message');
+            submissionMessageEl.textContent = `فیس کامیابی سے جمع کروا دی گئی ہے اور ایڈمن کی منظوری کے لیے زیر التواء ہے۔`;
+            submissionMessageEl.classList.remove('hidden');
+            submissionMessageEl.style.color = 'green';
+            
+            renderStudentFeeHistory(MOCK_FEE_ENTRIES.filter(e => e.studentId === currentUser.id));
+        }
+
+        // --- PDF اور ایکسل جنریشن فنکشنز ---
+        
+        async function generatePDF(entry) {
+            const invoiceTemplate = document.getElementById('invoice-template');
+            if (!invoiceTemplate) {
+                console.error("انوائس ٹیمپلیٹ نہیں ملا۔");
+                return;
+            }
+            
+            const student = MOCK_USERS.find(s => s.id === entry.studentId);
+            if (!student) {
+                console.error("طالب علم کی تفصیلات نہیں ملیں۔");
+                return;
+            }
+
+            const invoiceInstituteName = invoiceTemplate.querySelector('#invoice-institute-name');
+            const invoiceInstituteAddress = invoiceTemplate.querySelector('#invoice-institute-address');
+            const invoiceInstitutePhone = invoiceTemplate.querySelector('#invoice-institute-phone');
+            const invoiceInstituteLogo = invoiceTemplate.querySelector('#invoice-institute-logo');
+            const studentInfoDiv = invoiceTemplate.querySelector('#student-info');
+            const invoiceInfoDiv = invoiceTemplate.querySelector('#invoice-info');
+            const qrCodeDiv = invoiceTemplate.querySelector('#qr-code');
+
+            invoiceInstituteName.textContent = instituteSettings.name;
+            invoiceInstituteAddress.textContent = instituteSettings.address;
+            invoiceInstitutePhone.textContent = instituteSettings.phone;
+            invoiceInstituteLogo.src = instituteSettings.logoUrl;
+
+            studentInfoDiv.innerHTML = `
+                <p><strong>طالب علم کا نام:</strong> ${entry.studentName}</p>
+                <p><strong>والد کا نام:</strong> ${entry.fatherName}</p>
+                <p><strong>کورس:</strong> ${entry.course}</p>
+                <p><strong>داخلہ کی تاریخ:</strong> ${student.admissionDate}</p>
+            `;
+            invoiceInfoDiv.innerHTML = `
+                <p><strong>انوائس نمبر:</strong> ${entry.invoiceId}</p>
+                <p><strong>انوائس کی تاریخ:</strong> ${new Date().toISOString().slice(0, 10)}</p>
+                <p><strong>فیس کا مہینہ:</strong> ${entry.feeMonth}</p>
+                <p><strong>ادائیگی کی رقم:</strong> Rs ${entry.amount.toLocaleString()}</p>
+                <p><strong>بقیہ رقم:</strong> Rs 0</p>
+            `;
+
+            const qrCanvas = document.createElement('canvas');
+            try {
+                if (typeof QRCode !== 'undefined' && QRCode.toCanvas) {
+                    await QRCode.toCanvas(qrCanvas, `https://api.example.com/invoice/verify/${entry.invoiceId}`);
+                    qrCodeDiv.innerHTML = '';
+                    qrCodeDiv.appendChild(qrCanvas);
+                } else {
+                    qrCodeDiv.innerHTML = '<p>QR Code not available</p>';
+                }
+            } catch (err) {
+                console.error('QR کوڈ بنانے میں خرابی:', err);
+                qrCodeDiv.innerHTML = '<p>QR Code not available</p>';
+            }
+
+            const canvas = await html2canvas(invoiceTemplate, {
+                scale: 2,
+                useCORS: true,
+                logging: true,
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg');
+            const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save(`Invoice_${entry.invoiceId}.pdf`);
+        }
+        
+        // --- Gemini API سے پیغام بنانے کے فنکشنز ---
+        
+        async function showGenerateMessageModal(e) {
+            const entryId = e.target.dataset.id;
+            const entry = MOCK_FEE_ENTRIES.find(e => e.id === entryId);
+            if (!entry) return;
+            
+            const modal = document.getElementById('generateMessageModal');
+            document.getElementById('message-modal-info').textContent = `${entry.studentName} کے لیے فیس کی یاد دہانی کا پیغام تیار کریں۔ فیس کا مہینہ: ${entry.feeMonth}، رقم: Rs ${entry.amount.toLocaleString()}`;
+            
+            // Clear previous message and hide buttons
+            document.getElementById('generatedMessage').value = '';
+            document.getElementById('sendOnWhatsappBtn').classList.add('hidden');
+            
+            modal.style.display = 'flex';
+            
+            document.getElementById('generateMessageBtn').dataset.id = entryId;
+            document.getElementById('closeGenerateMessageModalBtn').onclick = () => {
+                modal.style.display = 'none';
+            };
+            document.getElementById('generateMessageBtn').onclick = () => generateMessage(entryId);
+        }
+        
+        async function generateMessage(entryId) {
+            const entry = MOCK_FEE_ENTRIES.find(e => e.id === entryId);
+            if (!entry) return;
+            
+            const messageTextarea = document.getElementById('generatedMessage');
+            const loader = document.getElementById('message-loader');
+            const whatsappBtn = document.getElementById('sendOnWhatsappBtn');
+            
+            messageTextarea.value = '';
+            loader.classList.remove('hidden');
+            whatsappBtn.classList.add('hidden');
+            
+            let prompt = `Write a very short, polite, and friendly reminder message in Urdu for a student to pay their fees. The message should be suitable for a WhatsApp or text message.
+            Student Name: ${entry.studentName}
+            Fee Month: ${entry.feeMonth}
+            Amount: Rs ${entry.amount.toLocaleString()}
+            Institute Name: ${instituteSettings.name}
+            Do not include emojis.`;
+
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+            const payload = { contents: chatHistory };
+            const apiKey = ""
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            let attempts = 0;
+            const maxAttempts = 5;
+            let success = false;
+            let responseText = "پیغام تیار کرنے میں کوئی مسئلہ پیش آیا۔ براہ کرم دوبارہ کوشش کریں۔";
+
+            while (attempts < maxAttempts && !success) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.candidates && result.candidates.length > 0 &&
+                            result.candidates[0].content && result.candidates[0].content.parts &&
+                            result.candidates[0].content.parts.length > 0) {
+                            responseText = result.candidates[0].content.parts[0].text;
+                            success = true;
+                        }
+                    } else {
+                         throw new Error(`API call failed with status: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error("Error generating message:", error);
+                    attempts++;
+                    if (attempts < maxAttempts) {
+                        const delay = Math.pow(2, attempts) * 1000;
+                        await new Promise(res => setTimeout(res, delay));
+                    }
+                }
+            }
+            
+            loader.classList.add('hidden');
+            messageTextarea.value = responseText;
+            
+            // Set up WhatsApp link with generated message
+            const whatsappLink = `https://wa.me/${entry.contactNumber}?text=${encodeURIComponent(responseText)}`;
+            whatsappBtn.href = whatsappLink;
+            whatsappBtn.classList.remove('hidden');
+        }
+
+        // ایپلیکیشن کو شروع کریں
+        window.onload = renderLoginView;
+    </script>
+</body>
+</html>
